@@ -47,10 +47,21 @@ I've not figured out what to do yet for the Zesarux emulator.
 
 ## Using the Program
 
-Now run Fuse and run the program. You will be prompted to prepare the tape with
-the image screens you want to use. I couldn't get all my pic files recovered or 
-even find all the files, so I've only included a few as separate tap files. 
-These are the tap files with names ending with "_screen".
+Now run Fuse and run the program. You will be prompted to choose to load 
+screens, make a random graphic, have no pictures, or ask for each month. If you
+choose pictures, you need to get the tape or tap files ready, but you will have 
+a final prompt each time. I couldn't get all my pic files recovered or even find 
+all the files, so I've only included a few as separate tap files since you can 
+choose other things to do for the other months. These are the tap files with 
+names ending with "_screen".
+
+The random option at least lets you have something without having to find or 
+make pictures. It uses the commands: 
+	PLOT 0,127: DRAW OVER 1; 0,175,g*PI
+where `g` is a random odd integer that should give something ineresting and
+hopefully reliably not give a plot error. Perhaps you could change it to 
+something else, you could use the value of the variable `m` which is the current
+month number.
 
 When loading images, once a beep is heard, you should stop the tape if using 
 real hardware. There will be a pause while it uses the COPY command to print the
