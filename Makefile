@@ -4,7 +4,7 @@ calprint.tap: calprint_prog.tap 2x_fonts.tap
 
 # Just the program
 calprint_prog.tap: calprint.bas
-	zmakebas -n calprint -a 1 -o $@ $<
+	zmakebas -n calprint -a 9500 -o $@ $<
 
 # Bundle with the old SCREEN$ pix
 calprint_pix.tap: calprint.tap

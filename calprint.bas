@@ -6,11 +6,6 @@
     7 REM Delete printout.pbm,   then launch Fuse. Set Options>Peripherals>General to Emulate Printers and turn on ZX Printer.
     8 REM Run this program. It   will make printout.pbm (portable bitmap) with printer image of  the pix and calendars.
     9 CLS : PRINT "Calendar Print"''
-   10 GO SUB 9300: REM Set rt
-   11 IF PEEK (rt+1)<>123 OR PEEK (rt+2)<>231 THEN CLEAR rt-768*2-2
-   12 REM Can't do CLEAR in a GO SUB or we get RETURN w/o GO SUB
-   13 GO SUB 9000: REM Fonts
-   18 GO SUB 9200: REM Patch "0"
    19 GO SUB 8000: REM Months
    20 LET A$="SUN MON TUE WED THU FRI SAT"
    25 INPUT "Year for calendar: ";y
@@ -27,9 +22,11 @@
    52 IF p2=1 THEN GO SUB 600
    53 IF px=3 THEN GO TO 80
    54 IF px=2 THEN GO SUB 2000: GO TO 70
-   56 PRINT '"Prepare tape for SCREEN$ pic for";m$(m, TO n(m));", then press a key."
-   57 PAUSE 0
-   58 CLS 
+   55 IF px=4 THEN GO TO 590
+   56 IF px=0 THEN GO TO 591
+   57 PRINT '"Prepare tape for SCREEN$ pic for";m$(m, TO n(m));", then press a key."
+   58 PAUSE 0
+   59 CLS 
    60 PRINT AT 8,0;"Loading pic for ";m$(m)
    65 LOAD ""SCREEN$ 
    66 BEEP 0.1,10: BEEP 0.2,0
@@ -84,8 +81,9 @@
   612 IF p1=0 THEN PRINT '"Picture for ";m$(m, TO n(m));":"
   620 PRINT '"1: Load SCREEN$ picture"'"2: Generate graphic picture"'"3: No picture"
   630 IF p1=1 THEN PRINT "4: Ask for each month"
+  631 IF p2=1 THEN PRINT "4: Skip month"'"0: Skip the rest"
   640 INPUT px
-  650 IF px<1 OR px>3+p1 THEN BEEP 0.5,0: GO TO 640
+  650 IF px<1-p2 OR px>3+p2+p1 THEN BEEP 0.5,0: GO TO 640
   660 LET p1=0
   670 IF px=4 THEN LET p2=1
   690 RETURN 
@@ -143,3 +141,10 @@
  9299 RETURN 
  9300 LET rt=PEEK 23730+256*PEEK 23731: REM RAMTOP
  9310 RETURN 
+ 9500 REM Autostart here
+ 9510 GO SUB 9300: REM Set rt
+ 9520 IF PEEK (rt+1)<>123 OR PEEK (rt+2)<>231 THEN CLEAR rt-768*2-2
+ 9530 REM Can't do CLEAR in a GO SUB or we get RETURN w/o GO SUB
+ 9540 GO SUB 9000: REM Fonts
+ 9550 GO SUB 9200: REM Patch "0"
+ 9599 GO TO 1
