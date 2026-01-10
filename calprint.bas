@@ -1,16 +1,11 @@
-    2 REM Calendar Print 2.1
-    3 REM  by Ryan Gray, Jan 2023
+    2 REM Calendar Print 2.1.1
+    3 REM  by Ryan Gray, Jan 2024
     4 REM Incorporates CALENDAR  from Fort Worth Timex Sinclair  User Group 2068 library tape.
     5 REM For the Fuse emulator, find the printout.pbm file
     6 REM For Linux/Mac, it's    your home folder, for Windows,  it's your %USERPROFILE% folder.
     7 REM Delete printout.pbm,   then launch Fuse. Set Options>Peripherals>General to Emulate Printers and turn on ZX Printer.
     8 REM Run this program. It   will make printout.pbm (portable bitmap) with printer image of  the pix and calendars.
    10 CLS : PRINT "Calendar Print"''
-   11 GO SUB 9300: REM Get rt
-# If our signature bytes are not at rt+1 and rt+2, then we've not moved it down for the fonts yet.
-# 213 is poked to the first font byte before we load the font to signal that rt was moved but the font hasn't been loaded yet.
-   12 IF PEEK (rt+1)<>123 OR PEEK (rt+2)<>231 THEN CLEAR rt-768*2-2: GO SUB 9300: POKE rt+3,213
-   13 REM Can't do CLEAR in a GO SUB or we get RETURN w/o GO SUB
    14 GO SUB 9000: REM Fonts
    15 GO SUB 9200: REM Patch "0"
    16 GO SUB 2100: REM g()
@@ -217,3 +212,11 @@
  9299 RETURN 
  9300 LET rt=PEEK 23730+256*PEEK 23731: REM RAMTOP
  9310 RETURN 
+ 9499 REM Autorun line 9500
+ 9500 REM Initialize
+ 9510 GO SUB 9300: REM Get rt
+# If our signature bytes are not at rt+1 and rt+2, then we've not moved it down for the fonts yet.
+# 213 is poked to the first font byte before we load the font to signal that rt was moved but the font hasn't been loaded yet.
+ 9520 IF PEEK (rt+1)<>123 OR PEEK (rt+2)<>231 THEN CLEAR rt-768*2-2: GO SUB 9300: POKE rt+3,213
+ 9530 REM Can't do CLEAR in a GO SUB or we get RETURN w/o GO SUB
+ 9599 RUN 1
