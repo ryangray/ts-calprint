@@ -1,5 +1,5 @@
-    2 REM Calendar Print 2.1.1
-    3 REM  by Ryan Gray, Jan 2024
+    2 REM Calendar Print 2.1.2
+    3 REM by Ryan Gray, Jan 2025
     4 REM Incorporates CALENDAR  from Fort Worth Timex Sinclair  User Group 2068 library tape.
     5 REM For the Fuse emulator, find the printout.pbm file
     6 REM For Linux/Mac, it's    your home folder, for Windows,  it's your %USERPROFILE% folder.
@@ -9,11 +9,14 @@
    14 GO SUB 9000: REM Fonts
    15 GO SUB 9200: REM Patch "0"
    16 GO SUB 2100: REM g()
+   17 LET p1=1
    19 GO SUB 8000: REM Months
    20 LET A$="SUN MON TUE WED THU FRI SAT"
-   22 INPUT "1:Tiny or 0:Normal dates? ";tiny
-   23 IF tiny THEN GO SUB 3000: REM UDGs
-   25 INPUT "Year for calendar: ";y
+   21 INPUT "0:Normal size date numbers, or  1:Tiny size? ";tiny
+   22 IF tiny THEN GO SUB 3000: REM UDGs
+   23 INPUT "Number of blank lines bewteen   rows:";nl: IF nl<0 THEN GO TO 23
+   24 INPUT "1:Cut line between months or    0:No cut line? ";cut
+   25 INPUT "Year for calendar (0=exit):";y: IF y=0 THEN STOP 
    26 LET pr=1: IF y<0 THEN LET pr=0: LET y=ABS y: REM negative year for no printing
    27 IF Y<1752 THEN PRINT "YEAR CANNOT BE LESS THAN 1752": GO TO 25
    28 INPUT "Month (1-12, or 0 for all):";sm
@@ -21,6 +24,8 @@
    30 LET px=4
    31 LET p1=sm=0: LET p2=sm<>0
    32 IF sm=0 THEN GO SUB 600
+   34 IF p1 AND pr AND cut THEN GO SUB 580
+   35 LET p1=0
    38 CLS 
    39 IF px>1 THEN GO TO 50
    40 PRINT "Prepare images tape, then press a key."
@@ -28,7 +33,7 @@
    50 FOR m=(1 AND sm=0)+sm TO (12 AND sm=0)+sm
    51 CLS 
    52 IF p2=1 THEN GO SUB 600
-   53 IF px=3 THEN CLS : GO TO 80
+   53 IF px=3 THEN GO TO 75
    54 IF px=2 THEN GO SUB 2000: GO TO 70
    56 PRINT '"Prepare tape for SCREEN$ pic for";m$(m, TO n(m));", then press a key."
    57 PAUSE 0
@@ -36,26 +41,36 @@
    60 PRINT AT 8,0;"Loading pic for ";m$(m)
    65 LOAD ""SCREEN$ 
    66 BEEP 0.1,10: BEEP 0.2,0
-   70 IF pr THEN COPY : REM Print pic
+   70 IF pr THEN LPRINT ''
+   72 IF pr THEN COPY : REM Print pic
    75 CLS  
+# Print month and year in large font
    80 LET f=1: GO SUB 9100: REM Font 1
    85 LET b=16-INT ((n(m)+5)/2)
-   90 PRINT AT 3,b;m$(m, TO n(m));" ";y
-   95 IF pr THEN LPRINT ''TAB b;m$(m, TO n(m));" ";y
+   90 PRINT TAB b;m$(m, TO n(m));" ";y
+   92 IF NOT pr THEN GO TO 100
+   94 FOR j=1 TO nl+(nl<2): LPRINT : NEXT j
+   95 LPRINT TAB b;m$(m, TO n(m));" ";y
   100 LET f=2: GO SUB 9100: REM Font 2
-  105 PRINT AT 4,b;m$(m, TO n(m));" ";y
+  105 PRINT TAB b;m$(m, TO n(m));" ";y
   110 IF pr THEN LPRINT TAB b;m$(m, TO n(m));" ";y
   115 LET f=0: GO SUB 9100: REM ROM font
   120 LET mo=m
   125 REM Gen and print month
+# Print configured blank rows before weekdays
+  126 FOR j=1 TO nl: PRINT : IF pr THEN LPRINT 
+  127 NEXT j
 # Z is the weekday of the first day of the month (0=Sunday)
 # Our weekday print starts in col 3
 # Each day is printed 4 columns wide
-  130 PRINT AT 6,3;A$
-  131 IF pr THEN LPRINT : LPRINT TAB 3;A$
+  130 PRINT TAB 3;A$
+  131 IF pr THEN LPRINT TAB 3;A$
+# Print configured blank rows after weekdays 
+  132 FOR j=1 TO nl: PRINT : IF pr THEN LPRINT 
+  133 NEXT j
   140 GO SUB 250
-  150 PRINT AT 8,Z*4+3;
-  151 IF pr THEN LPRINT : LPRINT TAB Z*4+3;
+  150 PRINT TAB Z*4+3;
+  151 IF pr THEN LPRINT TAB Z*4+3;
 # Get the values for the next month to get its start day.
   160 LET mo=mo+1
   170 GO SUB 250
@@ -66,6 +81,7 @@
   190 LET c=1
 # I = day number
   200 FOR I=1 TO 31
+  201 POKE 23692,24: REM Avoid scroll?
   202 IF NOT tiny THEN GO TO 210
 # Compose and print the tiny date
   204 GO SUB 400: PRINT " \u  ";: IF pr THEN LPRINT " \u  ";
@@ -76,7 +92,14 @@
 # 23688 S POSN: 33 minus the column number of the PRINT position
 # Check if done with the month
   220 IF I>27 AND 30-PEEK 23688=Z*4 THEN GO TO 500
-  230 IF PEEK 23688=2 THEN LET c=c+1: PRINT ''"   ";: IF pr THEN LPRINT ''"   ";
+  230 IF PEEK 23688<>2 THEN GO TO 240
+  231 REM End of week
+  232 LET c=c+1
+# Print configured blank rows after date row
+  234 FOR j=0 TO nl
+  236 PRINT : IF pr THEN LPRINT 
+  238 NEXT j
+  239 PRINT "   ";: IF pr THEN LPRINT "   ";
   240 NEXT I
   245 GO TO 500
 # Calendar calulation from Chuck Dawson (Don't know where he got it)
@@ -109,15 +132,21 @@
   461 POKE u+a,0: REM clear
   462 NEXT a
   463 RETURN 
-  500 REM Done with month 
+  500 REM Done with year or a onemonth print
   501 REM Print blank lines for a consistent six week rows for each   month.
-  505 PRINT : IF pr THEN LPRINT 
-  510 FOR I=c TO 6
-  520 PRINT '': IF pr THEN LPRINT ''
+  505 FOR I=c TO 6
+  510 FOR j=0 TO nl
+  520 PRINT : IF pr THEN LPRINT 
+  525 NEXT j
   530 NEXT I
-  580 IF pr THEN LPRINT '''': REM Print extra space between months
-  590 NEXT m
-  599 GO TO 25
+  540 IF NOT pr THEN GO TO 550
+  542 LPRINT 
+  544 IF cut THEN GO SUB 580: GO TO 548
+  546 LPRINT 
+  550 NEXT m
+  560 GO TO 25
+  580 LPRINT "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+  582 RETURN 
   600 REM Picture choices
   601 REM p1=1 for first time
   602 REM p2=1 to ask each time
@@ -125,8 +154,10 @@
   612 IF p1=0 THEN PRINT '"Picture for ";m$(m, TO n(m));":"
   620 PRINT '"1: Load SCREEN$ picture"'"2: Generated graphic picture"'"3: No picture"
   630 IF p1=1 THEN PRINT "4: Ask for each month"
+  632 PRINT "0: Stop"
   640 INPUT px
-  650 IF px<1 OR px>3+p1 THEN BEEP 0.5,0: GO TO 640
+  642 IF px=0 THEN GO TO 25
+  650 IF px<0 OR px>3+p1 THEN BEEP 0.5,0: GO TO 640
   660 LET p1=0
   670 IF px=4 THEN LET p2=1
   690 RETURN 
@@ -212,6 +243,10 @@
  9299 RETURN 
  9300 LET rt=PEEK 23730+256*PEEK 23731: REM RAMTOP
  9310 RETURN 
+ 9399 REM Save program GOTO 9400
+ 9400 SAVE "calprint" LINE 9500
+ 9410 SAVE "2xTop"CODE d(1),768
+ 9420 SAVE "2xBottom"CODE d(2),768
  9499 REM Autorun line 9500
  9500 REM Initialize
  9510 GO SUB 9300: REM Get rt

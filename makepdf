@@ -1,4 +1,0 @@
-#!/bin/bash
-
-convert /home/ryan/printout.pbm -crop 256x368 +repage -resize 150x150% -page letter -gravity center "$1.pdf"
-

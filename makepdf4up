@@ -1,3 +1,0 @@
-#!/bin/bash
-montage /home/ryan/printout.pbm -crop 256x368 -mode Concatenate -bordercolor white -border 16x14 -tile 2x2 -gravity center "$1-4up.pdf"
-

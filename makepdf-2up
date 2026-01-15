@@ -1,0 +1,3 @@
+#!/bin/bash
+montage /home/ryan/printout.pbm -crop 256x496 -mode Concatenate -resize 120x120% -page letter -rotate 90 -bordercolor white -border 10x0 -tile 1x2 -gravity center "$1-2up.pdf"
+
