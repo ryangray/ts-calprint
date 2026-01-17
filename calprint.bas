@@ -1,10 +1,12 @@
-    2 REM Calendar Print 2.1.2
-    3 REM by Ryan Gray, Jan 2025
-    4 REM Incorporates CALENDAR  from Fort Worth Timex Sinclair  User Group 2068 library tape.
-    5 REM For the Fuse emulator, find the printout.pbm file
-    6 REM For Linux/Mac, it's    your home folder, for Windows,  it's your %USERPROFILE% folder.
-    7 REM Delete printout.pbm,   then launch Fuse. Set Options>Peripherals>General to Emulate Printers and turn on ZX Printer.
-    8 REM Run this program. It   will make printout.pbm (portable bitmap) with printer image of  the pix and calendars.
+    2 REM Calendar Print 2.1.3
+    3 REM by Ryan Gray, Jan 2026
+#012345678901234567890123456789  012345678901234567890123456789  012345678901234567890123456789  01234567890123456789012345678901
+    4 REM Incorporates CALENDAR  by Chuck Dawson from the Fort   Worth Timex Sinclair User Group 2068 library tape.
+    5 REM For the Fuse emulator, find and delete the printout.pbmfile (while Fuse is not running)
+    6 REM For Linux/Mac, it's in your home folder, for Windows,  your %USERPROFILE% folder.
+    7 REM Launch Fuse and set    Options>Peripherals>General to  Emulate Printers and turn on    ZX Printer.
+    8 REM Run this program. It   will make a new printout.pbm    file (portable bitmap) with the printer image of the calendar.
+    9 REM The image is 256 pixelswide, and if using 3 blank linesbetween date rows, each month   image is 496 pixels high.
    10 CLS : PRINT "Calendar Print"''
    14 GO SUB 9000: REM Fonts
    15 GO SUB 9200: REM Patch "0"
@@ -14,7 +16,7 @@
    20 LET A$="SUN MON TUE WED THU FRI SAT"
    21 INPUT "0:Normal size date numbers, or  1:Tiny size? ";tiny
    22 IF tiny THEN GO SUB 3000: REM UDGs
-   23 INPUT "Number of blank lines bewteen   rows:";nl: IF nl<0 THEN GO TO 23
+   23 INPUT "Number of blank lines bewteen   rows (3 is recommended):";nl: IF nl<0 THEN GO TO 23
    24 INPUT "1:Cut line between months or    0:No cut line? ";cut
    25 INPUT "Year for calendar (0=exit):";y: IF y=0 THEN STOP 
    26 LET pr=1: IF y<0 THEN LET pr=0: LET y=ABS y: REM negative year for no printing
@@ -36,11 +38,19 @@
    53 IF px=3 THEN GO TO 75
    54 IF px=2 THEN GO SUB 2000: GO TO 70
    56 PRINT '"Prepare tape for SCREEN$ pic for";m$(m, TO n(m));", then press a key."
-   57 PAUSE 0
-   58 CLS 
+   57 PRINT '"After loading is finished, therewill be a beep. Press 1 or 2 if you need to scroll the image up 1 or 2 lines, 0 to load a"
+   58 PRINT "different SCREEN$, 7 to cycle   tape back before first screen,  otherwise press any other key."
+   59 PAUSE 0: CLS 
    60 PRINT AT 8,0;"Loading pic for ";m$(m)
-   65 LOAD ""SCREEN$ 
-   66 BEEP 0.1,10: BEEP 0.2,0
+   61 LOAD ""SCREEN$ 
+   62 BEEP 0.1,0: BEEP 0.2,10
+   63 LET k$=INKEY$: IF k$="" THEN GO TO 63
+   64 PRINT AT 21,0
+   65 IF k$="7" THEN BEEP 0.1,10: BEEP 0.2,0: PRINT "Please wait...": LOAD "2xBottom"CODE d(2): GO TO 56
+   66 IF k$="2" THEN PRINT ''
+   67 IF k$="1" THEN PRINT 
+   68 IF k$="0" THEN CLS : BEEP 0.1,10: BEEP 0.2,0: GO TO 56
+   69 BEEP 0.2,0: BEEP 0.1,10
    70 IF pr THEN LPRINT ''
    72 IF pr THEN COPY : REM Print pic
    75 CLS  
@@ -139,7 +149,7 @@
   520 PRINT : IF pr THEN LPRINT 
   525 NEXT j
   530 NEXT I
-  540 IF NOT pr THEN GO TO 550
+  540 IF NOT pr THEN GO TO 560
   542 LPRINT 
   544 IF cut THEN GO SUB 580: GO TO 548
   546 LPRINT 
@@ -184,7 +194,7 @@
  3070 NEXT b: NEXT a
  3080 PRINT "Done": RETURN 
  3087 REM Little numbers UDGs
- 3088 REM \a\b\c\d\e\f\g\h\i\j\k\l\m\n\o\p\q\r\s SPECTRUM 
+ 3088 REM \a\b\c\d\e\f\g\h\i\j\k\l\m\n\o\p\q\r\s\t
  3089 REM ABCDEFGHIJKLMNOPQRST
  3090 DATA 0,4,10,10,10,10,4,0
  3091 DATA 0,4,12,4,4,4,14,0
@@ -244,9 +254,12 @@
  9300 LET rt=PEEK 23730+256*PEEK 23731: REM RAMTOP
  9310 RETURN 
  9399 REM Save program GOTO 9400
- 9400 SAVE "calprint" LINE 9500
- 9410 SAVE "2xTop"CODE d(1),768
- 9420 SAVE "2xBottom"CODE d(2),768
+ 9400 PRINT '"Saving program"
+ 9402 SAVE "calprint" LINE 9500
+ 9410 PRINT '"Saving font 1"
+ 9412 SAVE "2xTop"CODE d(1),768
+ 9420 PRINT '"Saving font 2"
+ 9422 SAVE "2xBottom"CODE d(2),768
  9499 REM Autorun line 9500
  9500 REM Initialize
  9510 GO SUB 9300: REM Get rt
